@@ -53,6 +53,7 @@ function createInitialGameData(bestScore: number = 0): GameData {
     gameState: "idle",
     ruleDescription: getRuleDescription(config),
     lastRoundCleared: null,
+    lastMiss: null,
   };
 }
 
@@ -144,6 +145,7 @@ export function useGameEngine(): UseGameEngineReturn {
               credits: 0,
               gameState: "gameOver",
               lastRoundCleared: null,
+              lastMiss: null,
             };
           }
           
@@ -169,6 +171,8 @@ export function useGameEngine(): UseGameEngineReturn {
             balls,
             ruleDescription,
             gameState: "ready",
+            lastRoundCleared: null,
+            lastMiss: "timeout",
           };
         }
         
@@ -203,6 +207,7 @@ export function useGameEngine(): UseGameEngineReturn {
       gameState: "ready",
       ruleDescription,
       lastRoundCleared: null,
+      lastMiss: null,
     }));
   }, [stopTimer]);
 
@@ -232,6 +237,7 @@ export function useGameEngine(): UseGameEngineReturn {
       gameState: "ready",
       ruleDescription,
       lastRoundCleared: null,
+      lastMiss: null,
     }));
   }, [stopTimer]);
 
@@ -283,6 +289,7 @@ export function useGameEngine(): UseGameEngineReturn {
               balls: updatedBalls.map(b => ({ ...b, state: "cleared" as const })),
               gameState: "stageComplete",
               lastRoundCleared: null,
+              lastMiss: null,
             };
           }
 
@@ -310,6 +317,7 @@ export function useGameEngine(): UseGameEngineReturn {
             totalTime: config.timeLimitSeconds,
             gameState: "ready",
             lastRoundCleared: clearedRound,
+            lastMiss: null,
           };
         }
 
@@ -336,6 +344,7 @@ export function useGameEngine(): UseGameEngineReturn {
             bestScore: newBestScore,
             gameState: "gameOver",
             lastRoundCleared: null,
+            lastMiss: null,
           };
         }
 
@@ -361,6 +370,8 @@ export function useGameEngine(): UseGameEngineReturn {
           timeRemaining: config.timeLimitSeconds,
           totalTime: config.timeLimitSeconds,
           gameState: "ready",
+          lastRoundCleared: null,
+          lastMiss: "wrong",
         };
       }
     });
@@ -395,6 +406,7 @@ export function useGameEngine(): UseGameEngineReturn {
           balls: prev.balls.map(b => ({ ...b, state: "cleared" as const })),
           gameState: "stageComplete",
           lastRoundCleared: null,
+          lastMiss: null,
         };
       }
 
@@ -423,6 +435,7 @@ export function useGameEngine(): UseGameEngineReturn {
         timeRemaining: config.timeLimitSeconds,
         totalTime: config.timeLimitSeconds,
         lastRoundCleared: clearedRound,
+        lastMiss: null,
       };
     });
   }, [triggerHaptic]);
@@ -467,6 +480,7 @@ export function useGameEngine(): UseGameEngineReturn {
         totalTime: config.timeLimitSeconds,
         gameState: "ready",
         lastRoundCleared: null,
+        lastMiss: null,
       };
     });
   }, []);
@@ -504,6 +518,7 @@ export function useGameEngine(): UseGameEngineReturn {
         totalTime: config.timeLimitSeconds,
         gameState: "ready",
         lastRoundCleared: null,
+        lastMiss: null,
       };
     });
   }, [stopTimer]);

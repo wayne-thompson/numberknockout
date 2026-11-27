@@ -6,7 +6,8 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 
 import { useUser } from "@/context/UserContext";
-import { GameColors, Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { GameColors, GameFonts, Spacing, BorderRadius } from "@/constants/theme";
+import { GlossyBall } from "@/components/ui/GlossyBall";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 import { formatRoundLabel } from "@/game/stageConfig";
 
@@ -24,6 +25,7 @@ function getInitial(name: string): string {
 }
 
 const STAGE_LABELS = ["Tap in Order", "Sequences", "Multiples"];
+const STAGE_COLORS = [GameColors.ballColors[1], GameColors.ballColors[2], GameColors.ballColors[4]];
 
 interface StageNodeProps {
   stageIndex: number;
@@ -55,17 +57,25 @@ function StageNode({ stageIndex, stageProgress, alignment, onPress }: StageNodeP
             }
           }}
           disabled={isLocked}
-          style={[
-            styles.stageCircle,
-            isUnlocked ? styles.stageCircleUnlocked : styles.stageCircleLocked,
-            isCurrent ? styles.stageCircleCurrent : null,
+          style={({ pressed }) => [
+            styles.stageNodePress,
+            isCurrent ? styles.stageNodeCurrent : null,
+            { transform: [{ scale: pressed ? 0.92 : 1 }] },
           ]}
         >
-          {isLocked ? (
-            <Feather name="lock" size={24} color="rgba(255,255,255,0.5)" />
-          ) : (
-            <Text style={styles.stageNumber}>{stageIndex}</Text>
-          )}
+          <GlossyBall
+            size={isCurrent ? 92 : 78}
+            color={isLocked ? "#8C8FA3" : STAGE_COLORS[stageIndex - 1]}
+            outline={3}
+          >
+            {isLocked ? (
+              <Feather name="lock" size={26} color={GameColors.ink} />
+            ) : (
+              <Text style={styles.stageNumber} allowFontScaling={false}>
+                {stageIndex}
+              </Text>
+            )}
+          </GlossyBall>
         </Pressable>
 
         <Text style={[styles.stageLabel, isLocked ? styles.stageLabelLocked : null]}>
@@ -139,7 +149,7 @@ export default function HomeScreen() {
             <Text style={styles.greeting}>{greeting},</Text>
             <Text style={styles.userName}>{displayName}</Text>
           </View>
-          <View style={styles.profileCircle}>
+          <View style={styles.profileCircle} testID="profile-initial">
             <Text style={styles.profileInitial}>{initial}</Text>
           </View>
         </View>
@@ -221,29 +231,32 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   greeting: {
-    ...Typography.body,
+    fontFamily: GameFonts.bold,
+    fontSize: 16,
     color: "rgba(255, 255, 255, 0.8)",
   },
   userName: {
-    ...Typography.h3,
+    fontFamily: GameFonts.display,
+    fontSize: 30,
+    lineHeight: 36,
     color: "#FFFFFF",
     textShadowColor: "rgba(0, 0, 0, 0.5)",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
   profileCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "rgba(255, 255, 255, 0.2)",
-    borderWidth: 2,
-    borderColor: "rgba(255, 255, 255, 0.4)",
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: GameColors.primary,
+    borderWidth: 3,
+    borderColor: GameColors.ink,
     justifyContent: "center",
     alignItems: "center",
   },
   profileInitial: {
-    fontSize: 20,
-    fontWeight: "700",
+    fontFamily: GameFonts.display,
+    fontSize: 22,
     color: "#FFFFFF",
   },
   stageMap: {
@@ -268,64 +281,48 @@ const styles = StyleSheet.create({
   startBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: GameColors.primary,
+    backgroundColor: GameColors.accent,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
+    paddingVertical: 5,
     borderRadius: BorderRadius.full,
+    borderWidth: 2.5,
+    borderColor: GameColors.ink,
     marginBottom: Spacing.sm,
     gap: 4,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 4,
   },
   startBadgeText: {
-    fontSize: 11,
-    fontWeight: "700",
+    fontFamily: GameFonts.display,
+    fontSize: 14,
     color: "#FFFFFF",
     letterSpacing: 1,
   },
-  stageCircle: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    justifyContent: "center",
-    alignItems: "center",
+  stageNodePress: {
+    borderRadius: 999,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 5,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 6,
   },
-  stageCircleUnlocked: {
-    backgroundColor: GameColors.primary,
-    borderWidth: 3,
-    borderColor: "rgba(255, 255, 255, 0.3)",
-  },
-  stageCircleLocked: {
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
-    borderWidth: 2,
-    borderColor: "rgba(255, 255, 255, 0.15)",
-  },
-  stageCircleCurrent: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    shadowColor: GameColors.primary,
+  stageNodeCurrent: {
+    shadowColor: GameColors.gold,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 16,
-    elevation: 8,
+    shadowOpacity: 0.9,
+    shadowRadius: 18,
+    elevation: 10,
   },
   stageNumber: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#FFFFFF",
+    fontFamily: GameFonts.display,
+    fontSize: 36,
+    color: GameColors.ink,
+    textShadowColor: "rgba(255,255,255,0.7)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
   },
   stageLabel: {
-    ...Typography.small,
-    fontWeight: "600",
+    fontFamily: GameFonts.display,
+    fontSize: 17,
+    letterSpacing: 0.5,
     color: "#FFFFFF",
     marginTop: Spacing.xs,
     textShadowColor: "rgba(0, 0, 0, 0.6)",
@@ -333,7 +330,8 @@ const styles = StyleSheet.create({
     textShadowRadius: 3,
   },
   stageSubLabel: {
-    fontSize: 11,
+    fontFamily: GameFonts.heavy,
+    fontSize: 12,
     color: "rgba(255, 255, 255, 0.7)",
     marginTop: 2,
     textShadowColor: "rgba(0, 0, 0, 0.6)",
@@ -350,12 +348,14 @@ const styles = StyleSheet.create({
   },
   pathDot: {
     position: "absolute",
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "rgba(255, 255, 255, 0.4)",
-    marginLeft: -3,
-    marginTop: -3,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "rgba(255, 255, 255, 0.85)",
+    borderWidth: 2,
+    borderColor: GameColors.ink,
+    marginLeft: -5,
+    marginTop: -5,
   },
   statsContainer: {
     flexDirection: "row",
@@ -364,22 +364,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
   },
   statCard: {
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
-    borderRadius: BorderRadius.lg,
+    flex: 1,
+    backgroundColor: GameColors.background,
+    borderRadius: BorderRadius.md,
     paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.sm,
     alignItems: "center",
-    minWidth: 90,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.15)",
+    borderWidth: 2.5,
+    borderColor: GameColors.ink,
   },
   statLabel: {
-    ...Typography.label,
-    color: "rgba(255, 255, 255, 0.7)",
-    marginBottom: Spacing.xs,
+    fontFamily: GameFonts.heavy,
+    fontSize: 10,
+    letterSpacing: 1,
+    color: GameColors.textSecondary,
+    marginBottom: 2,
   },
   statValue: {
-    ...Typography.scoreNumber,
-    color: "#FFFFFF",
+    fontFamily: GameFonts.display,
+    fontSize: 26,
+    color: GameColors.ink,
   },
 });

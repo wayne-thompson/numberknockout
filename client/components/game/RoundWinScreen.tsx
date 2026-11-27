@@ -1,5 +1,5 @@
 import React, { memo, useEffect } from "react";
-import { StyleSheet, View, Text, ImageBackground, Pressable } from "react-native";
+import { StyleSheet, View, ImageBackground } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   useAnimatedStyle,
@@ -9,11 +9,12 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { GameColors, Spacing, BorderRadius } from "@/constants/theme";
+import { GameColors, Spacing } from "@/constants/theme";
+import { MAX_STAGE } from "@/game/stageConfig";
+import { ChunkyButton } from "@/components/ui/ChunkyButton";
+import { ResultCard } from "@/components/ui/ResultCard";
 
 import knockoutBackground from "../../../assets/images/knockout-background.png";
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 interface RoundWinScreenProps {
   visible: boolean;
@@ -38,18 +39,15 @@ function RoundWinScreenComponent({
 }: RoundWinScreenProps) {
   const insets = useSafeAreaInsets();
   const contentOpacity = useSharedValue(0);
-  const contentTranslateY = useSharedValue(30);
-  const keepGoingScale = useSharedValue(1);
-  const playAgainScale = useSharedValue(1);
-  const homeScale = useSharedValue(1);
+  const contentTranslateY = useSharedValue(60);
 
   useEffect(() => {
     if (visible) {
-      contentOpacity.value = withDelay(300, withTiming(1, { duration: 400 }));
-      contentTranslateY.value = withDelay(300, withSpring(0, { damping: 15, stiffness: 150 }));
+      contentOpacity.value = withDelay(250, withTiming(1, { duration: 300 }));
+      contentTranslateY.value = withDelay(250, withSpring(0, { damping: 12, stiffness: 140 }));
     } else {
       contentOpacity.value = 0;
-      contentTranslateY.value = 30;
+      contentTranslateY.value = 60;
     }
   }, [visible]);
 
@@ -58,78 +56,58 @@ function RoundWinScreenComponent({
     transform: [{ translateY: contentTranslateY.value }],
   }));
 
-  const keepGoingAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: keepGoingScale.value }],
-  }));
-
-  const playAgainAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: playAgainScale.value }],
-  }));
-
-  const homeAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: homeScale.value }],
-  }));
-
   if (!visible) return null;
 
   const headlineText = isStageComplete
     ? `Stage ${stageIndex} Complete!`
     : `Round ${roundIndex} cleared`;
-
-  const continueText = isStageComplete ? "NEXT STAGE" : "KEEP GOING";
+  const continueText = !isStageComplete
+    ? "KEEP GOING"
+    : stageIndex >= MAX_STAGE
+      ? "PLAY ON"
+      : "NEXT STAGE";
 
   return (
     <ImageBackground
       source={knockoutBackground}
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, styles.background]}
       resizeMode="cover"
     >
-      <Animated.View style={[styles.overlay, contentAnimatedStyle, { paddingBottom: insets.bottom + Spacing.xl }]}>
+      <Animated.View
+        style={[styles.overlay, contentAnimatedStyle, { paddingBottom: insets.bottom + Spacing.xl }]}
+      >
         <View style={styles.spacer} />
-
         <View style={styles.bottomSection}>
-          <View style={styles.statsContainer}>
-            <Text style={styles.roundText}>{headlineText}</Text>
-            <View style={styles.scoreRow}>
-              <Text style={styles.scoreLabel}>SCORE</Text>
-              <Text style={styles.scoreValue}>{score}</Text>
-            </View>
-          </View>
+          <ResultCard headline={headlineText} score={score} />
 
           <View style={styles.buttonContainer}>
-            <AnimatedPressable
+            <ChunkyButton
+              label={continueText}
+              icon="arrow-right"
+              color={isStageComplete ? GameColors.accent : GameColors.success}
               onPress={onKeepGoing}
-              onPressIn={() => { keepGoingScale.value = withSpring(0.95); }}
-              onPressOut={() => { keepGoingScale.value = withSpring(1); }}
-              style={[
-                isStageComplete ? styles.stageCompleteButton : styles.keepGoingButton,
-                keepGoingAnimatedStyle,
-              ]}
               testID="button-keep-going"
-            >
-              <Text style={styles.keepGoingText}>{continueText}</Text>
-            </AnimatedPressable>
-
-            <View style={styles.secondaryRow}>
-              <AnimatedPressable
+            />
+            <View style={styles.row}>
+              <ChunkyButton
+                label="RESTART"
+                size="md"
+                color="#FFFFFF"
+                textColor={GameColors.ink}
                 onPress={onPlayAgain}
-                onPressIn={() => { playAgainScale.value = withSpring(0.95); }}
-                onPressOut={() => { playAgainScale.value = withSpring(1); }}
-                style={[styles.secondaryButton, playAgainAnimatedStyle]}
                 testID="button-play-again-win"
-              >
-                <Text style={styles.secondaryButtonText}>RESTART</Text>
-              </AnimatedPressable>
-
-              <AnimatedPressable
+                style={styles.flex}
+              />
+              <ChunkyButton
+                label="HOME"
+                icon="home"
+                size="md"
+                color="#FFFFFF"
+                textColor={GameColors.ink}
                 onPress={onGoHome}
-                onPressIn={() => { homeScale.value = withSpring(0.95); }}
-                onPressOut={() => { homeScale.value = withSpring(1); }}
-                style={[styles.secondaryButton, homeAnimatedStyle]}
                 testID="button-go-home-win"
-              >
-                <Text style={styles.secondaryButtonText}>HOME</Text>
-              </AnimatedPressable>
+                style={styles.flex}
+              />
             </View>
           </View>
         </View>
@@ -139,6 +117,12 @@ function RoundWinScreenComponent({
 }
 
 const styles = StyleSheet.create({
+  background: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: GameColors.background,
+    zIndex: 200,
+  },
   overlay: {
     flex: 1,
   },
@@ -148,89 +132,19 @@ const styles = StyleSheet.create({
   bottomSection: {
     alignItems: "center",
     paddingHorizontal: Spacing.xl,
-    gap: Spacing.xl,
-  },
-  statsContainer: {
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.5)",
-    borderRadius: BorderRadius.xl,
-    paddingVertical: Spacing.lg,
-    paddingHorizontal: Spacing["3xl"],
-    gap: Spacing.sm,
-  },
-  roundText: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    letterSpacing: 0.5,
-  },
-  scoreRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.md,
-  },
-  scoreLabel: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "rgba(255,255,255,0.6)",
-    letterSpacing: 1,
-  },
-  scoreValue: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: "#FFFFFF",
+    gap: Spacing["2xl"],
   },
   buttonContainer: {
     width: "100%",
-    maxWidth: 280,
+    maxWidth: 340,
     gap: Spacing.md,
   },
-  keepGoingButton: {
-    backgroundColor: "#4CAF50",
-    paddingVertical: Spacing.lg,
-    borderRadius: BorderRadius.full,
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  stageCompleteButton: {
-    backgroundColor: "#FF9800",
-    paddingVertical: Spacing.lg,
-    borderRadius: BorderRadius.full,
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  keepGoingText: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    letterSpacing: 1,
-  },
-  secondaryRow: {
+  row: {
     flexDirection: "row",
     gap: Spacing.md,
   },
-  secondaryButton: {
+  flex: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    paddingVertical: Spacing.md,
-    borderRadius: BorderRadius.full,
-    alignItems: "center",
-    borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.5)",
-  },
-  secondaryButtonText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    letterSpacing: 0.5,
   },
 });
 

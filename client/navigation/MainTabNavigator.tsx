@@ -8,7 +8,7 @@ import { Feather } from "@expo/vector-icons";
 
 import HomeScreen from "@/screens/HomeScreen";
 import LeaderboardScreen from "@/screens/LeaderboardScreen";
-import { GameColors } from "@/constants/theme";
+import { GameColors, GameFonts } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 export type MainTabParamList = {
@@ -33,8 +33,8 @@ export default function MainTabNavigator() {
       initialRouteName="Home"
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#FFFFFF",
-        tabBarInactiveTintColor: "rgba(255, 255, 255, 0.5)",
+        tabBarActiveTintColor: GameColors.accent,
+        tabBarInactiveTintColor: "rgba(255, 255, 255, 0.6)",
         tabBarStyle: styles.tabBar,
         tabBarLabelStyle: styles.tabBarLabel,
       }}
@@ -79,9 +79,9 @@ export default function MainTabNavigator() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    borderTopColor: "rgba(255, 255, 255, 0.15)",
-    borderTopWidth: 1,
+    backgroundColor: GameColors.ink,
+    borderTopColor: GameColors.ink,
+    borderTopWidth: 0,
     height: 85,
     paddingTop: 12,
     paddingBottom: 20,
@@ -91,10 +91,9 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
   tabBarLabel: {
+    fontFamily: GameFonts.heavy,
     fontSize: 12,
-    fontWeight: "500",
     marginTop: 4,
-    color: "rgba(255, 255, 255, 0.8)",
   },
   placeholder: {
     flex: 1,

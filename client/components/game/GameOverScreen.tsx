@@ -1,5 +1,5 @@
 import React, { memo, useEffect } from "react";
-import { StyleSheet, View, Text, ImageBackground, Pressable } from "react-native";
+import { StyleSheet, View, ImageBackground } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   useAnimatedStyle,
@@ -9,11 +9,11 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { GameColors, Spacing, BorderRadius } from "@/constants/theme";
+import { GameColors, Spacing } from "@/constants/theme";
+import { ChunkyButton } from "@/components/ui/ChunkyButton";
+import { ResultCard } from "@/components/ui/ResultCard";
 
 import youLostBackground from "../../../assets/images/you-lost-background.png";
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 interface GameOverScreenProps {
   visible: boolean;
@@ -36,21 +36,17 @@ function GameOverScreenComponent({
 }: GameOverScreenProps) {
   const insets = useSafeAreaInsets();
   const contentOpacity = useSharedValue(0);
-  const contentTranslateY = useSharedValue(30);
-  const playButtonScale = useSharedValue(1);
-  const homeButtonScale = useSharedValue(1);
-  const restartButtonScale = useSharedValue(1);
+  const contentTranslateY = useSharedValue(60);
   const canRestartStage = stageIndex >= 2;
-
   const isNewBest = score >= bestScore && score > 0;
 
   useEffect(() => {
     if (visible) {
-      contentOpacity.value = withDelay(300, withTiming(1, { duration: 400 }));
-      contentTranslateY.value = withDelay(300, withSpring(0, { damping: 15, stiffness: 150 }));
+      contentOpacity.value = withDelay(250, withTiming(1, { duration: 300 }));
+      contentTranslateY.value = withDelay(250, withSpring(0, { damping: 12, stiffness: 140 }));
     } else {
       contentOpacity.value = 0;
-      contentTranslateY.value = 30;
+      contentTranslateY.value = 60;
     }
   }, [visible]);
 
@@ -59,77 +55,51 @@ function GameOverScreenComponent({
     transform: [{ translateY: contentTranslateY.value }],
   }));
 
-  const playButtonAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: playButtonScale.value }],
-  }));
-
-  const homeButtonAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: homeButtonScale.value }],
-  }));
-
-  const restartButtonAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: restartButtonScale.value }],
-  }));
-
   if (!visible) return null;
 
   return (
     <ImageBackground
       source={youLostBackground}
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, styles.background]}
       resizeMode="cover"
     >
-      <Animated.View style={[styles.overlay, contentAnimatedStyle, { paddingBottom: insets.bottom + Spacing.xl }]}>
+      <Animated.View
+        style={[styles.overlay, contentAnimatedStyle, { paddingBottom: insets.bottom + Spacing.xl }]}
+      >
         <View style={styles.spacer} />
-
         <View style={styles.bottomSection}>
-          <View style={styles.scoreContainer}>
-            <View style={styles.scoreRow}>
-              <Text style={styles.scoreLabel}>SCORE</Text>
-              <Text style={styles.scoreValue}>{score}</Text>
-            </View>
-            {isNewBest ? (
-              <Text style={styles.newBestText}>NEW BEST!</Text>
-            ) : (
-              <View style={styles.scoreRow}>
-                <Text style={styles.bestLabel}>BEST</Text>
-                <Text style={styles.bestValue}>{bestScore}</Text>
-              </View>
-            )}
-          </View>
+          <ResultCard score={score} bestScore={bestScore} isNewBest={isNewBest} />
 
           <View style={styles.buttonContainer}>
             {canRestartStage ? (
-              <AnimatedPressable
+              <ChunkyButton
+                label={`RESTART STAGE ${stageIndex}`}
+                icon="rotate-ccw"
+                color={GameColors.primary}
                 onPress={onRestartStage}
-                onPressIn={() => { restartButtonScale.value = withSpring(0.95); }}
-                onPressOut={() => { restartButtonScale.value = withSpring(1); }}
-                style={[styles.playButton, restartButtonAnimatedStyle]}
                 testID="button-restart-stage"
-              >
-                <Text style={styles.playButtonText}>RESTART STAGE {stageIndex}</Text>
-              </AnimatedPressable>
+              />
             ) : null}
-
-            <AnimatedPressable
-              onPress={onPlayAgain}
-              onPressIn={() => { playButtonScale.value = withSpring(0.95); }}
-              onPressOut={() => { playButtonScale.value = withSpring(1); }}
-              style={[canRestartStage ? styles.secondaryButton : styles.playButton, playButtonAnimatedStyle]}
-              testID="button-play-again"
-            >
-              <Text style={canRestartStage ? styles.secondaryButtonText : styles.playButtonText}>PLAY AGAIN</Text>
-            </AnimatedPressable>
-
-            <AnimatedPressable
-              onPress={onGoHome}
-              onPressIn={() => { homeButtonScale.value = withSpring(0.95); }}
-              onPressOut={() => { homeButtonScale.value = withSpring(1); }}
-              style={[styles.homeButton, homeButtonAnimatedStyle]}
-              testID="button-go-home"
-            >
-              <Text style={styles.homeButtonText}>GO HOME</Text>
-            </AnimatedPressable>
+            <View style={styles.row}>
+              <ChunkyButton
+                label="PLAY AGAIN"
+                size="md"
+                color={canRestartStage ? GameColors.accent : GameColors.primary}
+                onPress={onPlayAgain}
+                testID="button-play-again"
+                style={styles.flex}
+              />
+              <ChunkyButton
+                label="HOME"
+                icon="home"
+                size="md"
+                color="#FFFFFF"
+                textColor={GameColors.ink}
+                onPress={onGoHome}
+                testID="button-go-home"
+                style={styles.flex}
+              />
+            </View>
           </View>
         </View>
       </Animated.View>
@@ -138,6 +108,12 @@ function GameOverScreenComponent({
 }
 
 const styles = StyleSheet.create({
+  background: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: GameColors.background,
+    zIndex: 200,
+  },
   overlay: {
     flex: 1,
   },
@@ -147,98 +123,19 @@ const styles = StyleSheet.create({
   bottomSection: {
     alignItems: "center",
     paddingHorizontal: Spacing.xl,
-    gap: Spacing.xl,
-  },
-  scoreContainer: {
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.5)",
-    borderRadius: BorderRadius.xl,
-    paddingVertical: Spacing.lg,
-    paddingHorizontal: Spacing["3xl"],
-    gap: Spacing.sm,
-  },
-  scoreRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.md,
-  },
-  scoreLabel: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "rgba(255,255,255,0.7)",
-    letterSpacing: 1,
-  },
-  scoreValue: {
-    fontSize: 36,
-    fontWeight: "800",
-    color: "#FFFFFF",
-  },
-  newBestText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#FFD700",
-    letterSpacing: 1,
-  },
-  bestLabel: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "rgba(255,255,255,0.5)",
-    letterSpacing: 1,
-  },
-  bestValue: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: "rgba(255,255,255,0.7)",
+    gap: Spacing["2xl"],
   },
   buttonContainer: {
     width: "100%",
-    maxWidth: 280,
+    maxWidth: 340,
     gap: Spacing.md,
   },
-  playButton: {
-    backgroundColor: GameColors.primary,
-    paddingVertical: Spacing.lg,
-    borderRadius: BorderRadius.full,
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
+  row: {
+    flexDirection: "row",
+    gap: Spacing.md,
   },
-  playButtonText: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    letterSpacing: 1,
-  },
-  secondaryButton: {
-    backgroundColor: "rgba(0,0,0,0.45)",
-    paddingVertical: Spacing.lg,
-    borderRadius: BorderRadius.full,
-    alignItems: "center",
-    borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.5)",
-  },
-  secondaryButtonText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    letterSpacing: 1,
-  },
-  homeButton: {
-    backgroundColor: "rgba(0,0,0,0.45)",
-    paddingVertical: Spacing.lg,
-    borderRadius: BorderRadius.full,
-    alignItems: "center",
-    borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.5)",
-  },
-  homeButtonText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    letterSpacing: 1,
+  flex: {
+    flex: 1,
   },
 });
 

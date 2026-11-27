@@ -1,18 +1,12 @@
 import React, { useState } from "react";
-import { StyleSheet, View, Text, TextInput, Pressable, ActivityIndicator, ImageBackground, Dimensions } from "react-native";
+import { StyleSheet, View, Text, TextInput, ActivityIndicator, ImageBackground } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from "react-native-reanimated";
 
 import { useUser } from "@/context/UserContext";
-import { GameColors, Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { GameColors, GameFonts, Spacing, BorderRadius } from "@/constants/theme";
+import { ChunkyButton } from "@/components/ui/ChunkyButton";
 
 import authBackground from "../../assets/images/auth-background.png";
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export default function AuthScreen() {
   const insets = useSafeAreaInsets();
@@ -20,19 +14,6 @@ export default function AuthScreen() {
   const [displayName, setDisplayName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const buttonScale = useSharedValue(1);
-
-  const buttonAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: buttonScale.value }],
-  }));
-
-  const handlePressIn = () => {
-    buttonScale.value = withSpring(0.95, { damping: 15, stiffness: 300 });
-  };
-
-  const handlePressOut = () => {
-    buttonScale.value = withSpring(1, { damping: 15, stiffness: 300 });
-  };
 
   const handleContinue = async () => {
     const trimmedName = displayName.trim();
@@ -75,7 +56,7 @@ export default function AuthScreen() {
           <TextInput
             style={styles.input}
             placeholder="Enter your name"
-            placeholderTextColor="rgba(255,255,255,0.5)"
+            placeholderTextColor="rgba(30,42,74,0.35)"
             value={displayName}
             onChangeText={(text) => {
               setDisplayName(text);
@@ -89,20 +70,18 @@ export default function AuthScreen() {
 
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-          <AnimatedPressable
-            onPress={handleContinue}
-            onPressIn={handlePressIn}
-            onPressOut={handlePressOut}
-            style={[styles.continueButton, buttonAnimatedStyle]}
-            disabled={isLoading}
-            testID="button-continue"
-          >
-            {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.continueButtonText}>LET'S GO</Text>
-            )}
-          </AnimatedPressable>
+          {isLoading ? (
+            <ActivityIndicator color={GameColors.primary} style={styles.loader} />
+          ) : (
+            <ChunkyButton
+              label="LET'S GO!"
+              icon="arrow-right"
+              color={GameColors.accent}
+              onPress={handleContinue}
+              testID="button-continue"
+              style={styles.continueButton}
+            />
+          )}
         </View>
       </View>
     </ImageBackground>
@@ -125,53 +104,48 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.xl,
-    paddingBottom: Spacing["2xl"],
+    paddingBottom: Spacing.xl,
     marginHorizontal: Spacing.lg,
     borderRadius: BorderRadius.xl,
-    backgroundColor: "rgba(0,0,0,0.45)",
+    backgroundColor: GameColors.background,
+    borderWidth: 3,
+    borderColor: GameColors.ink,
   },
   subtitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#FFFFFF",
+    fontFamily: GameFonts.display,
+    fontSize: 24,
+    color: GameColors.ink,
     marginBottom: Spacing.lg,
     textAlign: "center",
   },
   input: {
     width: "100%",
     maxWidth: 300,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    borderRadius: BorderRadius.lg,
+    backgroundColor: "#FFFFFF",
+    borderRadius: BorderRadius.full,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
-    fontSize: 18,
-    color: "#FFFFFF",
+    fontSize: 20,
+    fontFamily: GameFonts.heavy,
+    color: GameColors.ink,
     textAlign: "center",
     marginBottom: Spacing.md,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.3)",
+    borderWidth: 2.5,
+    borderColor: GameColors.ink,
   },
   errorText: {
-    color: "#FF6B6B",
+    fontFamily: GameFonts.bold,
+    color: GameColors.error,
     fontSize: 14,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.sm,
   },
   continueButton: {
-    backgroundColor: GameColors.primary,
-    paddingVertical: Spacing.lg,
-    paddingHorizontal: Spacing["4xl"],
-    borderRadius: BorderRadius.full,
-    marginTop: Spacing.lg,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
+    width: "100%",
+    maxWidth: 300,
+    marginTop: Spacing.sm,
   },
-  continueButtonText: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    letterSpacing: 1,
+  loader: {
+    marginTop: Spacing.lg,
+    height: 56,
   },
 });

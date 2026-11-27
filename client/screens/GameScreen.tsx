@@ -7,7 +7,6 @@ import type { RouteProp } from "@react-navigation/native";
 
 import { useGameEngine } from "@/hooks/useGameEngine";
 import { useUser } from "@/context/UserContext";
-import { apiRequest } from "@/lib/query-client";
 import { HUD } from "@/components/game/HUD";
 import { TimerBar } from "@/components/game/TimerBar";
 import { Playfield } from "@/components/game/Playfield";
@@ -23,7 +22,7 @@ export default function GameScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<RootStackParamList, "Game">>();
   const startStage = route.params?.startStage;
-  const { user, refreshStats, updateStageProgress } = useUser();
+  const { user, updateStageProgress, submitScore: submitUserScore } = useUser();
   const [layoutReady, setLayoutReady] = useState(false);
   const hasStartedRef = useRef(false);
   const hasSubmittedScoreRef = useRef(false);
@@ -84,19 +83,7 @@ export default function GameScreen() {
   }, [gameData.gameState, gameData.stageIndex, updateStageProgress]);
 
   const submitScore = async () => {
-    if (!user) return;
-    
-    try {
-      await apiRequest("POST", "/api/scores", {
-        userId: user.id,
-        score: gameData.score,
-        round: gameData.round,
-        stage: gameData.stageIndex,
-      });
-      await refreshStats();
-    } catch (error) {
-      console.error("Failed to submit score:", error);
-    }
+    await submitUserScore(gameData.score, gameData.round, gameData.stageIndex);
   };
 
   const handlePlayAgain = useCallback(() => {
@@ -139,7 +126,7 @@ export default function GameScreen() {
     <View
       style={[
         styles.container,
-        { paddingTop: insets.top + Spacing.lg, paddingBottom: insets.bottom },
+        { paddingTop: insets.top + Spacing.sm, paddingBottom: insets.bottom },
       ]}
     >
       <HUD
@@ -149,8 +136,11 @@ export default function GameScreen() {
         score={gameData.score}
         bestScore={gameData.bestScore}
         ruleDescription={gameData.ruleDescription}
+        totalTargets={gameData.targetSequence.length}
+        clearedTargets={gameData.nextExpectedIdx}
         onPowerUp={usePowerUp}
         powerUpDisabled={gameData.credits <= 0 || gameData.gameState !== "playing"}
+        onExit={handleGoHome}
       />
 
       <View style={styles.timerSection}>
@@ -175,6 +165,8 @@ export default function GameScreen() {
         ruleDescription={gameData.ruleDescription}
         targetSequence={gameData.targetSequence}
         lastRoundCleared={gameData.lastRoundCleared}
+        lastMiss={gameData.lastMiss}
+        credits={gameData.credits}
         onGo={beginRound}
       />
 
@@ -209,7 +201,7 @@ const styles = StyleSheet.create({
     backgroundColor: GameColors.background,
   },
   timerSection: {
-    marginTop: Spacing.lg,
+    marginTop: Spacing.md,
     marginBottom: Spacing.md,
   },
   playfieldWrapper: {

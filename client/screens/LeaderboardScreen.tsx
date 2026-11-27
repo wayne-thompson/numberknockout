@@ -4,7 +4,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { apiRequest } from "@/lib/query-client";
 import { useUser } from "@/context/UserContext";
-import { GameColors, Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { GameColors, GameFonts, Spacing, BorderRadius } from "@/constants/theme";
+import { Sunburst } from "@/components/ui/Sunburst";
+import { GlossyBall } from "@/components/ui/GlossyBall";
+import { Feather } from "@expo/vector-icons";
 import { formatRoundLabel } from "@/game/stageConfig";
 
 interface LeaderboardEntry {
@@ -17,12 +20,17 @@ interface LeaderboardEntry {
 
 export default function LeaderboardScreen() {
   const insets = useSafeAreaInsets();
-  const { user } = useUser();
+  const { user, isOffline, stats } = useUser();
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const fetchLeaderboard = async () => {
+    if (isOffline) {
+      setIsLoading(false);
+      setIsRefreshing(false);
+      return;
+    }
     try {
       const response = await apiRequest("GET", "/api/leaderboard?limit=50");
       const data = await response.json();
@@ -61,9 +69,13 @@ export default function LeaderboardScreen() {
         <View style={rankContainerStyle}>
           <Text style={styles.rankNumber}>{rank}</Text>
         </View>
-        <View style={[styles.avatar, isCurrentUser && styles.currentUserAvatar]}>
-          <Text style={styles.avatarText}>{initial}</Text>
-        </View>
+        <GlossyBall
+          size={40}
+          color={isCurrentUser ? GameColors.ballColors[4] : GameColors.ballColors[index % GameColors.ballColors.length]}
+          label={initial}
+          outline={2}
+          style={styles.avatar}
+        />
         <View style={styles.playerInfo}>
           <Text style={[styles.playerName, isCurrentUser && styles.currentUserText]}>
             {item.displayName}
@@ -76,16 +88,27 @@ export default function LeaderboardScreen() {
     );
   };
 
-  const renderEmpty = () => (
-    <View style={styles.emptyContainer}>
-      <Text style={styles.emptyTitle}>No scores yet</Text>
-      <Text style={styles.emptySubtitle}>Be the first to play and set a high score!</Text>
-    </View>
-  );
+  const renderEmpty = () =>
+    isOffline ? (
+      <View style={styles.emptyCard}>
+        <Feather name="wifi-off" size={28} color={GameColors.ink} />
+        <Text style={styles.emptyTitle}>Playing offline</Text>
+        <Text style={styles.emptySubtitle}>
+          The online leaderboard isn't connected yet. Your best so far:
+        </Text>
+        <Text style={styles.offlineBest}>{stats?.bestScore ?? 0}</Text>
+      </View>
+    ) : (
+      <View style={styles.emptyCard}>
+        <Text style={styles.emptyTitle}>No scores yet</Text>
+        <Text style={styles.emptySubtitle}>Be the first to play and set a high score!</Text>
+      </View>
+    );
 
   if (isLoading) {
     return (
       <View style={[styles.container, styles.centered, { paddingTop: insets.top }]}>
+        <Sunburst />
         <ActivityIndicator size="large" color={GameColors.primary} />
       </View>
     );
@@ -93,6 +116,7 @@ export default function LeaderboardScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + Spacing.lg }]}>
+      <Sunburst centerY={8} />
       <Text style={styles.headerTitle}>Leaderboard</Text>
       
       <FlatList
@@ -101,7 +125,7 @@ export default function LeaderboardScreen() {
         keyExtractor={(item, index) => `${item.username}-${index}`}
         contentContainerStyle={[
           styles.listContent,
-          { paddingBottom: insets.bottom + Spacing.xl },
+          { paddingBottom: insets.bottom + 110 },
         ]}
         ListEmptyComponent={renderEmpty}
         refreshControl={
@@ -127,10 +151,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerTitle: {
-    ...Typography.h2,
-    color: GameColors.text,
+    fontFamily: GameFonts.display,
+    fontSize: 40,
+    color: "#FFFFFF",
     textAlign: "center",
     marginBottom: Spacing.xl,
+    textShadowColor: GameColors.ink,
+    textShadowOffset: { width: 3, height: 3 },
+    textShadowRadius: 0,
   },
   listContent: {
     paddingHorizontal: Spacing.lg,
@@ -138,90 +166,97 @@ const styles = StyleSheet.create({
   leaderboardItem: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: GameColors.surface,
+    backgroundColor: "#FFFFFF",
     borderRadius: BorderRadius.lg,
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    borderWidth: 2.5,
+    borderColor: GameColors.ink,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
     marginBottom: Spacing.sm,
   },
   currentUserItem: {
-    backgroundColor: "#E8F4FF",
-    borderWidth: 2,
+    backgroundColor: "#E6EEFF",
     borderColor: GameColors.primary,
+    borderWidth: 3,
   },
   rankContainer: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: GameColors.background,
+    backgroundColor: GameColors.surfaceMuted,
+    borderWidth: 2,
+    borderColor: GameColors.ink,
     justifyContent: "center",
     alignItems: "center",
-    marginRight: Spacing.md,
+    marginRight: Spacing.sm,
   },
   rankGold: {
-    backgroundColor: "#FFD700",
+    backgroundColor: GameColors.gold,
   },
   rankSilver: {
-    backgroundColor: "#C0C0C0",
+    backgroundColor: "#D3D7E0",
   },
   rankBronze: {
-    backgroundColor: "#CD7F32",
+    backgroundColor: "#E39B5B",
   },
   rankNumber: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: GameColors.text,
+    fontFamily: GameFonts.display,
+    fontSize: 15,
+    color: GameColors.ink,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: GameColors.ballColors[1],
-    justifyContent: "center",
-    alignItems: "center",
     marginRight: Spacing.md,
-  },
-  currentUserAvatar: {
-    backgroundColor: GameColors.primary,
-  },
-  avatarText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: GameColors.text,
   },
   playerInfo: {
     flex: 1,
   },
   playerName: {
+    fontFamily: GameFonts.heavy,
     fontSize: 16,
-    fontWeight: "600",
-    color: GameColors.text,
+    color: GameColors.ink,
   },
   currentUserText: {
     color: GameColors.primary,
   },
   roundInfo: {
+    fontFamily: GameFonts.bold,
     fontSize: 12,
     color: GameColors.textSecondary,
-    marginTop: 2,
+    marginTop: 1,
   },
   scoreText: {
-    ...Typography.scoreNumber,
-    color: GameColors.text,
+    fontFamily: GameFonts.display,
+    fontSize: 26,
+    color: GameColors.ink,
   },
-  emptyContainer: {
+  emptyCard: {
     alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: Spacing["5xl"],
+    gap: Spacing.sm,
+    backgroundColor: GameColors.background,
+    borderRadius: BorderRadius.xl,
+    borderWidth: 3,
+    borderColor: GameColors.ink,
+    paddingVertical: Spacing["2xl"],
+    paddingHorizontal: Spacing.xl,
+    marginTop: Spacing.xl,
   },
   emptyTitle: {
-    ...Typography.h3,
-    color: GameColors.text,
-    marginBottom: Spacing.sm,
+    fontFamily: GameFonts.display,
+    fontSize: 24,
+    color: GameColors.ink,
   },
   emptySubtitle: {
-    ...Typography.body,
+    fontFamily: GameFonts.bold,
+    fontSize: 15,
     color: GameColors.textSecondary,
     textAlign: "center",
+  },
+  offlineBest: {
+    fontFamily: GameFonts.display,
+    fontSize: 48,
+    color: GameColors.accent,
+    textShadowColor: GameColors.ink,
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 0,
   },
 });

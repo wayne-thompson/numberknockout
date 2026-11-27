@@ -28,4 +28,6 @@ export interface GameData {
   gameState: GameState;
   ruleDescription: string;
   lastRoundCleared: number | null;
+  /** Why the current round is being replayed, if it is. */
+  lastMiss: "wrong" | "timeout" | null;
 }

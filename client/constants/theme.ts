@@ -31,22 +31,60 @@ export const Colors = {
 };
 
 export const GameColors = {
-  primary: "#6BB6FF",
-  background: "#FFFFFF",
-  surface: "#F8F8F8",
-  text: "#2D2D2D",
-  textSecondary: "#6B6B6B",
-  error: "#FF4757",
-  timerWarning: "#FFA726",
-  ballStroke: "#DADADA",
+  // Brand palette pulled from the Number Knockout artwork:
+  // retro cream sunburst, navy outlines, glossy mascot blue, flame orange.
+  primary: "#2F6BEA",
+  primaryDark: "#1D47AE",
+  accent: "#FF8A1F",
+  accentDark: "#D9600B",
+  success: "#2FB463",
+  successDark: "#1E8446",
+  background: "#FBF4E8",
+  surface: "#FFFFFF",
+  surfaceMuted: "#F3E9D8",
+  ink: "#1E2A4A",
+  text: "#1E2A4A",
+  textSecondary: "#6A6F82",
+  error: "#FF4D5E",
+  timerWarning: "#FF8A1F",
+  ballStroke: "#1E2A4A",
+  heart: "#FF4D6D",
+  gold: "#FFC531",
+  sunburst: ["#F7E3DA", "#E3E9DC", "#F7E6CC", "#E6E3EE"],
   ballColors: [
-    "#FFB3C6",
-    "#A3D8FF",
-    "#B3E5C3",
-    "#D4BAFF",
-    "#FFD4B3",
+    "#FF9DB6",
+    "#86C3FF",
+    "#86DDAA",
+    "#BFA2FF",
+    "#FFC07D",
+    "#FFDE6E",
   ],
 };
+
+/** Font families loaded in App.tsx. */
+export const GameFonts = {
+  display: "LilitaOne_400Regular",
+  bold: "Nunito_700Bold",
+  heavy: "Nunito_800ExtraBold",
+  black: "Nunito_900Black",
+  regular: "Nunito_400Regular",
+};
+
+/** Lighten (amount > 0) or darken (amount < 0) a hex color. amount in -1..1 */
+export function shade(hex: string, amount: number): string {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  const mix = (c: number) =>
+    Math.round(amount >= 0 ? c + (255 - c) * amount : c * (1 + amount));
+  return (
+    "#" +
+    [mix(r), mix(g), mix(b)]
+      .map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
 
 export const Spacing = {
   xs: 4,
